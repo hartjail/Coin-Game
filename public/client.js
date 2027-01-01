@@ -292,3 +292,14 @@ for (const el of document.querySelectorAll('body *')) {
   if (text === 'Coin Dash') el.classList.add('game-title');
   else if (text.includes('WASD')) el.classList.add('game-hint');
 }
+
+// ---------- Fit the whole game on any screen ----------
+function fitScreen() {
+  document.body.style.zoom = 1; // measure at full size first
+  const needed = document.documentElement.scrollHeight;
+  document.body.style.zoom = Math.min(1, innerHeight / needed, innerWidth / 860);
+}
+addEventListener('resize', fitScreen);
+addEventListener('load', fitScreen);
+document.fonts.addEventListener('loadingdone', fitScreen);
+fitScreen();
