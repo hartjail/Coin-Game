@@ -160,16 +160,16 @@ const rgb = (c) => 'rgb(' + c.map((v) => Math.round(v * 255)).join(',') + ')';
 
 // ---------- Networking ----------
 const socket = io();
-const name = prompt('Your name?') || 'Player';
+let name = ''; // set on the name screen
 let state = { players: [], coins: [], time: 60, winner: '' };
-socket.on('connect', () => socket.emit('join', name));
+socket.on('connect', () => { if (name) socket.emit('join', name); });
 socket.on('state', (s) => (state = s));
 
 const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
               ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 const keys = {};
 function setKey(e, pressed) {
-  if (!map[e.code]) return;
+  if (!name || !map[e.code]) return; // lets W, A, S, D be typed in the name box
   e.preventDefault();
   keys[map[e.code]] = pressed;
   socket.emit('keys', keys);
@@ -177,6 +177,48 @@ function setKey(e, pressed) {
 addEventListener('keydown', (e) => setKey(e, true));
 addEventListener('keyup', (e) => setKey(e, false));
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; socket.emit('keys', keys); });
+
+// ---------- Name screen ----------
+const nameStyle = document.createElement('style');
+nameStyle.textContent = `
+  .name-screen {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(28, 13, 40, 0.8);
+    font-family: "Press Start 2P", monospace;
+  }
+  .name-box {
+    width: min(420px, 85vw); box-sizing: border-box; padding: 28px; text-align: center;
+    background: #2a1b3d; border: 6px solid #f7a01d;
+    box-shadow: 0 0 0 6px #f15a24, 0 18px 40px rgba(0,0,0,0.6);
+  }
+  .name-box label { display: block; color: #fff23a; font-size: 16px; line-height: 1.6; text-shadow: 3px 3px 0 #f15a24; }
+  .name-box input, .name-box button { box-sizing: border-box; width: 100%; margin-top: 20px; padding: 14px; font: 14px "Press Start 2P", monospace; text-align: center; }
+  .name-box input { color: #fff; background: #1c0d18; border: 4px solid #fff; outline: none; }
+  .name-box input:focus { border-color: #fff23a; }
+  .name-box button { color: #1c0d18; background: #fff23a; border: 4px solid #f7a01d; box-shadow: 0 6px 0 #f15a24; cursor: pointer; }
+`;
+document.head.appendChild(nameStyle);
+
+const screenEl = document.createElement('div');
+screenEl.className = 'name-screen';
+screenEl.innerHTML = `
+  <div class="name-box">
+    <label for="player-name">Enter your name</label>
+    <input id="player-name" maxlength="12" autocomplete="off">
+    <button type="button">Play</button>
+  </div>`;
+document.documentElement.appendChild(screenEl);
+const input = screenEl.querySelector('input');
+
+function join() {
+  name = input.value.trim() || 'Player';
+  screenEl.remove();
+  if (socket.connected) socket.emit('join', name);
+}
+screenEl.querySelector('button').addEventListener('click', join);
+input.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
+input.focus();
 
 // Background sparkles: [x, y]
 const stars = [[90, 250], [230, 90], [360, 480], [520, 140], [680, 330], [140, 520], [610, 540], [730, 110], [440, 300]];
