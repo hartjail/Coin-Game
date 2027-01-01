@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Dash</title>
+<style>
+  body { margin: 0; background: #132a3a; color: #fff; font: 16px sans-serif; text-align: center; }
+  #stage { position: relative; width: 800px; max-width: 100%; margin: auto; }
+  canvas { width: 100%; display: block; }
+  #gl { background: #1d4258; }
+  #text { position: absolute; top: 0; left: 0; }
+</style>
+</head>
+<body>
+<h2>Coin Dash</h2>
+<div id="stage">
+  <canvas id="gl" width="800" height="600"></canvas>
+  <canvas id="text" width="800" height="600"></canvas>
+</div>
+<p>Move with WASD or the arrow keys</p>
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
