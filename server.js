@@ -10,8 +10,8 @@ app.use(express.static(__dirname + '/public'));
 const W = 800, H = 600, SPEED = 220, ROUND = 60, TICK = 1 / 30;
 const players = {};
 const spawn = () => ({ x: 30 + Math.random() * (W - 60), y: 30 + Math.random() * (H - 60) });
-let coins = Array.from({ length: 8 }, spawn);
-let time = ROUND, pause = 0, winner = '';
+let coins = Array.from({ length: 12 }, spawn);
+let time = ROUND, pause = 0, winner= '';
 
 io.on('connection', (socket) => {
   socket.on('join', (name) => {
@@ -40,7 +40,7 @@ setInterval(() => {
       p.x = Math.max(15, Math.min(W - 15, p.x + (!!k.right - !!k.left) * SPEED * TICK));
       p.y = Math.max(15, Math.min(H - 15, p.y + (!!k.down - !!k.up) * SPEED * TICK));
       coins.forEach((c, i) => {
-        if (Math.hypot(p.x - c.x, p.y - c.y) < 25) { p.score++; coins[i] = spawn(); }
+        if (Math.hypot(p.x - c.x, p.y - c.y) < 34) { p.score++; coins[i] = spawn(); }
       });
     }
     time -= TICK;
